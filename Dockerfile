@@ -4,7 +4,8 @@ COPY package.json package-lock.json ./
 RUN npm ci
 COPY src ./src
 
-FROM node:14.17.0-alpine3.13 AS runtime
+FROM debian:buster-slim AS runtime
+RUN apt-get update && apt-get install -y nodejs && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=build /app/node_modules ./node_modules
