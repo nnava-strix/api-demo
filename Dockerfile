@@ -1,4 +1,4 @@
-ARG NODE_IMAGE=node:16-alpine
+ARG NODE_IMAGE=node:18.19.0-alpine3.17
 
 FROM ${NODE_IMAGE} AS build
 WORKDIR /app
