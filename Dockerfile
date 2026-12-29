@@ -1,21 +1,15 @@
-ARG NODE_IMAGE=node:18.19.0-alpine3.17
-
-FROM ${NODE_IMAGE} AS build
+FROM node:20-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY src ./src
 
-FROM ${NODE_IMAGE} AS runtime
+FROM node:14.17.0-alpine3.13 AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev \
- && npm cache clean --force \
- && rm -rf /usr/local/lib/node_modules/npm \
-           /usr/local/bin/npm \
-           /usr/local/bin/npx
+ && npm cache clean --force
 COPY --from=build /app/src ./src
-USER node
 EXPOSE 3000
 CMD ["node", "src/index.js"]
