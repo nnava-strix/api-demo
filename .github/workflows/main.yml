@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit-test:
+    permissions:
+      contents: read
+      actions: write
+    uses: nnava-strix/ci-central/.github/workflows/node.test.yml@main
+    with:
+      node_version: "20"
+      unit_test: "test/unit/*.test.js"
+
+  ci:
+    needs: unit-test
+    permissions:
+      contents: read
+      packages: write
+    uses: nnava-strix/ci-central/.github/workflows/ci.yml@main
+    with:
+      image_name: api-demo
+      node_version: "20"
+
+  despliegue-simulado:
+    needs: ci
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Iniciar despliegue
+        run: echo "Iniciando despliegue hacia Producción"
